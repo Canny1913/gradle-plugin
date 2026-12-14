@@ -60,7 +60,7 @@ internal class ResourceGenerator(val input: File, val output: ZipWriter) {
                     val id = (packageChunk.id shl 24) or (typeChunk.id shl 16) or i
                     entryMap[entry.key()] = id
                 }
-                typesAndEntries[typeName] = entryMap
+                typesAndEntries[typeName] = entryMap.toSortedMap()
             }
         }
 
