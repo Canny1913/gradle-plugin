@@ -13,7 +13,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.aliucord.gradle
+package com.aliucord.gradle.extensions
 
 import com.aliucord.gradle.models.PluginManifest
 import org.gradle.api.Project
@@ -31,8 +31,8 @@ import javax.inject.Inject
  * project.extensions.getAliucord()
  * ```
  */
-public fun ExtensionContainer.getAliucord(): AliucordExtension =
-    getByName("aliucord") as AliucordExtension
+public fun ExtensionContainer.getAliucord(): AliucordPluginExtension =
+    getByName("aliucord") as AliucordPluginExtension
 
 /**
  * Attempts to get a registered Aliucord extension from this project.
@@ -41,13 +41,14 @@ public fun ExtensionContainer.getAliucord(): AliucordExtension =
  * project.extensions.findAliucord()
  * ```
  */
-public fun ExtensionContainer.findAliucord(): AliucordExtension? =
-    findByName("aliucord") as AliucordExtension?
+public fun ExtensionContainer.findAliucord(): AliucordPluginExtension? =
+    findByName("aliucord") as AliucordPluginExtension?
+
 
 /**
  * The interface through which Aliucord plugins are configured through.
  */
-public abstract class AliucordExtension @Inject constructor(private val project: Project) {
+public abstract class AliucordPluginExtension @Inject constructor(private val project: Project): AliucordBaseExtension(project) {
     /**
      * Whether to build and include this project with the other plugins for updating.
      * After publishing, this plugin will by default appear on plugin repositories unless [deployHidden] is set.

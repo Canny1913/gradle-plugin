@@ -16,12 +16,15 @@
 package com.aliucord.gradle.plugins
 
 import com.aliucord.gradle.Constants
+import com.aliucord.gradle.extensions.AliucordBaseExtension
+import com.aliucord.gradle.extensions.getAliucordBase
 import com.aliucord.gradle.task.AlignTask
 import com.aliucord.gradle.task.adb.DeployPrebuiltTask
 import com.aliucord.gradle.task.adb.RestartAliucordTask
 import org.gradle.api.Project
 import org.gradle.api.tasks.bundling.Zip
 import org.gradle.api.tasks.bundling.ZipEntryCompression
+import org.gradle.kotlin.dsl.create
 import org.gradle.kotlin.dsl.register
 
 /**
@@ -31,6 +34,7 @@ import org.gradle.kotlin.dsl.register
 @Suppress("unused")
 public abstract class AliucordCoreGradle : AliucordBaseGradle() {
     override fun apply(target: Project) {
+        target.extensions.create<AliucordBaseExtension>("aliucord")
         registerTasks(target)
         registerDex2jarTransformer(target)
         deleteLegacyCache(target)
@@ -78,7 +82,11 @@ public abstract class AliucordCoreGradle : AliucordBaseGradle() {
 
         // Deployment
         val restartAliucordTask = project.tasks.register<RestartAliucordTask>("restartAliucord") {
+            val aliucord = project.extensions.getAliucordBase()
+
             group = Constants.TASK_GROUP
+            waitForDebugger = aliucord.waitForDebugger.get()
+            deployPackage = aliucord.deployPackage.get()
         }
 
         project.tasks.register<DeployPrebuiltTask>("deployWithAdb") {

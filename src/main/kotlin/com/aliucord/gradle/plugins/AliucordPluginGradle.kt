@@ -15,7 +15,9 @@
 
 package com.aliucord.gradle.plugins
 
-import com.aliucord.gradle.*
+import com.aliucord.gradle.Constants
+import com.aliucord.gradle.extensions.*
+import com.aliucord.gradle.getAndroid
 import com.aliucord.gradle.models.PluginManifest
 import com.aliucord.gradle.task.*
 import com.aliucord.gradle.task.adb.DeployPrebuiltTask
@@ -37,7 +39,7 @@ public abstract class AliucordPluginGradle : AliucordBaseGradle() {
         if (target == target.rootProject) {
             registerRootTasks(target)
         } else {
-            target.extensions.create<AliucordExtension>("aliucord")
+            target.extensions.create<AliucordPluginExtension>("aliucord")
             registerTasks(target)
             registerDex2jarTransformer(target)
 
@@ -185,12 +187,17 @@ public abstract class AliucordPluginGradle : AliucordBaseGradle() {
 
         // Deployment
         val restartAliucordTask = project.tasks.register<RestartAliucordTask>("restartAliucord") {
+            val aliucord = project.extensions.getAliucord()
+
+            waitForDebugger = aliucord.waitForDebugger.get()
+            deployPackage = aliucord.deployPackage.get()
             group = Constants.TASK_GROUP
         }
 
         project.tasks.register<DeployPrebuiltTask>("deployWithAdb") {
             group = Constants.TASK_GROUP
             deployType = DeployPrebuiltTask.DeployType.Plugin
+
             deployFile.fileProvider(makeTask.map { it.outputs.files.single() })
             finalizedBy(restartAliucordTask)
         }

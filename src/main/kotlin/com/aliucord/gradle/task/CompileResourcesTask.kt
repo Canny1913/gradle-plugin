@@ -108,7 +108,7 @@ public abstract class CompileResourcesTask : DefaultTask() {
             args("-v")
             args("--java", rClassOutput.get().asFile.path)
             args("--allow-reserved-package-id")
-            args("--package-id", 0x69) // todo: remove hardcoding
+            args("--package-id", 0x69) // to avoid conflict with discord resources
             execute()
         }
 
