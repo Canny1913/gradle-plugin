@@ -25,9 +25,9 @@ internal class ResourceGenerator(val input: File, val output: ZipWriter) {
     fun generateTableArsc() {
         table.packages.forEach { chunk ->
             chunk.typeChunks.forEach { chunk ->
-                var i = 0
-                generateSequence { chunk.getEntry(i) }.take(chunk.totalEntryCount).forEach { entry ->
-                    chunk.overrideEntry(i++, TypeChunk.Entry(
+                for (i in 0..chunk.totalEntryCount) {
+                    val entry = chunk.getEntry(i) ?: continue
+                    chunk.overrideEntry(i, TypeChunk.Entry(
                         entry.headerSize(),
                         entry.flags() or ENTRY_PUBLIC_FLAG,
                         entry.keyIndex(),
@@ -57,7 +57,7 @@ internal class ResourceGenerator(val input: File, val output: ZipWriter) {
                 val entryMap = hashMapOf<String, Int>()
                 for (i in 0..typeChunk.totalEntryCount) {
                     val entry = typeChunk.getEntry(i) ?: continue
-                    val id = (packageChunk.id shl 24) or (typeChunk.id shl 16) or entry.keyIndex()
+                    val id = (packageChunk.id shl 24) or (typeChunk.id shl 16) or i
                     entryMap[entry.key()] = id
                 }
                 typesAndEntries[typeName] = entryMap
